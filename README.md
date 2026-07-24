@@ -227,6 +227,7 @@ settings apply to new windows.
 | `Ctrl+Shift+C` / `Ctrl+Shift+V` | Copy / paste |
 | `Ctrl+Shift+F` | Search scrollback |
 | `Ctrl+Shift+N` | Open a new window in the current directory |
+| `Shift+Page Up` / `Shift+Page Down` | Scroll the scrollback one page |
 | `Ctrl+Shift+,` | Reload configuration |
 | `Ctrl++` / `Ctrl+=` / `Ctrl+-` | Adjust the font size |
 | `Ctrl+0` | Reset the font size |

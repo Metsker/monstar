@@ -3839,6 +3839,18 @@ fn scrollLines(self: *App, lines_down: i32) void {
     self.syncHoveredLink(true);
 }
 
+/// Shift+Page Up/Down: scroll by a full screen of rows (dir < 0 = older).
+fn scrollPage(self: *App, dir: i32) void {
+    self.stopFling();
+    if (self.term.screens.active_key == .alternate) {
+        // No scrollback there; pagers handle Page Up/Down themselves.
+        const key: vt.input.Key = if (dir < 0) .page_up else .page_down;
+        _ = self.encodeAndWriteKey(.{ .key = key, .action = .press });
+        return;
+    }
+    self.scrollLines(dir * @as(i32, @intCast(self.term.rows)));
+}
+
 fn sendMouseEvent(self: *App, event: vt.input.MouseEncodeEvent) void {
     var buf: [64]u8 = undefined;
     var writer: std.Io.Writer = .fixed(&buf);
@@ -4361,6 +4373,15 @@ fn onKey(self: *App, evdev_keycode: u32, action: vt.input.KeyAction) void {
             .key_x => return self.jumpPrompt(1),
             .key_z => return self.jumpPrompt(-1),
             .comma => return self.reloadConfig(),
+            else => {},
+        }
+    }
+
+    // Shift+Page Up/Down pages the scrollback; repeat keeps scrolling.
+    if (action != .release and event.mods.shift and !event.mods.ctrl) {
+        switch (event.key) {
+            .page_up => return self.scrollPage(-1),
+            .page_down => return self.scrollPage(1),
             else => {},
         }
     }
